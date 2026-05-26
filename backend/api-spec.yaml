@@ -185,7 +185,38 @@ paths:
           description: Invalid file type, only PDF and DOCX are allowed
         '500':
           description: Error during the file upload process
-  /position/{id}/candidates:
+  /positions:
+    get:
+      summary: Get all positions
+      description: Retrieves all positions with core information for the positions listing page.
+      responses:
+        '200':
+          description: List of positions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    title:
+                      type: string
+                    status:
+                      type: string
+                    applicationDeadline:
+                      type: string
+                      format: date-time
+                      nullable: true
+                    contactInfo:
+                      type: string
+                      nullable: true
+                    companyName:
+                      type: string
+        '500':
+          description: Internal server error
+  /positions/{id}/candidates:
     get:
       summary: Get candidates by position
       description: Retrieves all candidates for a specific position.
@@ -206,12 +237,69 @@ paths:
                 items:
                   type: object
                   properties:
+                    id:
+                      type: integer
+                      description: Candidate ID
+                    applicationId:
+                      type: integer
+                      description: Application ID for the candidate in this position
                     fullName:
                       type: string
                     currentInterviewStep:
                       type: string
                     averageScore:
                       type: number
+        '404':
+          description: Position not found
+        '500':
+          description: Internal server error
+  /positions/{id}/interviewflow:
+    get:
+      summary: Get interview flow by position
+      description: Retrieves interview flow metadata and steps for a specific position.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          description: ID of the position
+      responses:
+        '200':
+          description: Interview flow for the requested position
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  interviewFlow:
+                    type: object
+                    properties:
+                      positionName:
+                        type: string
+                      interviewFlow:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          description:
+                            type: string
+                            nullable: true
+                          interviewSteps:
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                id:
+                                  type: integer
+                                interviewFlowId:
+                                  type: integer
+                                interviewTypeId:
+                                  type: integer
+                                name:
+                                  type: string
+                                orderIndex:
+                                  type: integer
         '404':
           description: Position not found
         '500':
